@@ -1,6 +1,5 @@
 
 import streamlit as st
-import pandas as pd
 from sklearn.preprocessing import MultiLabelBinarizer
 from sklearn.tree import DecisionTreeClassifier
 
@@ -38,6 +37,14 @@ st.markdown("""
     font-size: 17px;
 }
 
+.reference-card {
+    background: #17283d;
+    border: 1px solid #31516d;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
 div.stButton > button {
     background: #087f8c;
     color: white;
@@ -50,14 +57,6 @@ div.stButton > button {
 div.stButton > button:hover {
     background: #10a5a5;
     color: white;
-}
-
-.reference-card {
-    background: #17283d;
-    border: 1px solid #31516d;
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 12px;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -81,7 +80,7 @@ st.write("")
 st.warning(
     "Educational healthcare reference only. "
     "This application cannot diagnose diseases or prescribe medicines. "
-    "Its demonstration ML dataset is synthetic and not clinically validated."
+    "Its sample ML dataset is synthetic and not clinically validated."
 )
 
 # ==================================================
@@ -154,52 +153,24 @@ st.divider()
 
 st.subheader("🩺 SYMPTOM CHECKER")
 
-st.write(
-    "Select one or more symptoms. "
-    "Your selections will remain visible when you close the list."
-)
+st.write("You can select just ONE symptom or more than one.")
 
 selected_symptoms = st.multiselect(
-    "Choose your symptoms:",
+    "Select symptom(s):",
     options=symptoms,
     key="selected_symptoms",
-    placeholder="Tap here to select multiple symptoms"
+    placeholder="Choose a symptom"
 )
 
-# Show selected symptoms separately
-
 if selected_symptoms:
+
     st.success("Your selected symptoms:")
 
     for symptom in selected_symptoms:
         st.write("✓ " + symptom.title())
 
 # ==================================================
-# EMERGENCY WARNING SIGNS
-# ==================================================
-
-st.divider()
-
-st.subheader("🚨 EMERGENCY WARNING SIGNS")
-
-warning_signs = [
-    "Difficulty breathing",
-    "Chest pain",
-    "Fainting",
-    "New confusion",
-    "Severe allergic reaction",
-    "Severe bleeding"
-]
-
-selected_warnings = st.multiselect(
-    "Select any warning signs:",
-    options=warning_signs,
-    key="selected_warnings",
-    placeholder="Select warning signs if present"
-)
-
-# ==================================================
-# ANALYSIS BUTTON
+# ANALYSE SYMPTOMS
 # ==================================================
 
 st.divider()
@@ -209,15 +180,7 @@ if st.button(
     use_container_width=True
 ):
 
-    if selected_warnings:
-
-        st.error(
-            "URGENT MEDICAL ATTENTION MAY BE NEEDED. "
-            "Contact emergency services or seek emergency care now. "
-            "Do not wait for an ML result."
-        )
-
-    elif not selected_symptoms:
+    if not selected_symptoms:
 
         st.warning("Please select at least one symptom.")
 
@@ -229,7 +192,11 @@ if st.button(
 
         prediction = model.predict(input_data)[0]
 
-        st.success("Demonstration analysis completed.")
+        st.success("Analysis completed.")
+
+        # ==========================================
+        # ML RESULT
+        # ==========================================
 
         st.subheader("🧠 MACHINE LEARNING RESULT")
 
@@ -238,15 +205,16 @@ if st.button(
         )
 
         st.warning(
-            "This is a classification demonstration using invented data. "
-            "It does not identify a disease or establish a diagnosis."
+            "This is a demonstration classification using "
+            "invented data. It is not a disease diagnosis "
+            "or a clinically validated prediction."
         )
 
         # ==========================================
         # SELECTED SYMPTOMS
         # ==========================================
 
-        st.subheader("📋 YOUR SYMPTOMS")
+        st.subheader("📋 YOUR SELECTED SYMPTOMS")
 
         for symptom in selected_symptoms:
             st.write("• " + symptom.title())
@@ -260,10 +228,12 @@ if st.button(
         st.subheader("💊 MEDICINE REFERENCE")
 
         st.write(
-            "The following is general educational information "
-            "about medicine categories. It is not a recommendation "
-            "to take any particular medicine."
+            "General educational medicine information. "
+            "These references do not determine which medicine "
+            "is appropriate for you."
         )
+
+        # FEVER, HEADACHE, BODY PAIN
 
         if any(s in selected_symptoms for s in [
             "fever", "headache", "body pain"
@@ -271,20 +241,19 @@ if st.button(
 
             st.markdown("""
             <div class="reference-card">
-            <h4>Paracetamol (Acetaminophen)</h4>
-            <p>General reference: commonly used in healthcare
-            for fever and pain.</p>
-            <p><b>Important precautions:</b> Taking too much can
-            cause serious liver damage. Some combination medicines
-            also contain paracetamol.</p>
+                <h4>Paracetamol (Acetaminophen)</h4>
+                <p><b>General use:</b> Commonly used for fever
+                and pain.</p>
+                <p><b>Precautions:</b> Excessive use can cause
+                serious liver damage. Some combination medicines
+                also contain paracetamol.</p>
+                <p><b>Advice:</b> Ask a doctor or pharmacist
+                whether it is suitable, particularly for
+                children and teenagers.</p>
             </div>
             """, unsafe_allow_html=True)
 
-            st.info(
-                "A doctor or pharmacist should check whether "
-                "this medicine is appropriate, particularly for "
-                "children and teenagers."
-            )
+        # ALLERGY-RELATED SYMPTOMS
 
         if any(s in selected_symptoms for s in [
             "sneezing", "itching", "runny nose"
@@ -292,18 +261,17 @@ if st.button(
 
             st.markdown("""
             <div class="reference-card">
-            <h4>Antihistamine medicines</h4>
-            <p>General reference: some antihistamines are used
-            for allergy-related symptoms.</p>
-            <p><b>Important precautions:</b> Some can cause
-            drowsiness or interact with other medicines.</p>
+                <h4>Antihistamine Medicines</h4>
+                <p><b>General use:</b> Some antihistamines
+                are used for allergy-related symptoms.</p>
+                <p><b>Precautions:</b> Some can cause
+                drowsiness and interact with other medicines.</p>
+                <p><b>Advice:</b> Ask a pharmacist or doctor
+                about suitable options.</p>
             </div>
             """, unsafe_allow_html=True)
 
-            st.info(
-                "Ask a doctor or pharmacist about the appropriate "
-                "option and age-related precautions."
-            )
+        # COUGH AND COLD
 
         if any(s in selected_symptoms for s in [
             "cough", "sore throat"
@@ -311,19 +279,17 @@ if st.button(
 
             st.markdown("""
             <div class="reference-card">
-            <h4>Cough and cold medicine categories</h4>
-            <p>Different products are intended for different
-            symptoms. There is no single suitable medicine for
-            every type of cough.</p>
-            <p><b>Important precautions:</b> Ingredients and
-            age restrictions vary between products.</p>
+                <h4>Cough and Cold Medicine Categories</h4>
+                <p><b>General information:</b> Different products
+                are designed for different cough symptoms.</p>
+                <p><b>Precautions:</b> Ingredients and age
+                restrictions vary between products.</p>
+                <p><b>Advice:</b> Ask a doctor or pharmacist
+                before choosing a product.</p>
             </div>
             """, unsafe_allow_html=True)
 
-            st.info(
-                "Check with a pharmacist or doctor before choosing "
-                "a cough or cold product."
-            )
+        # VOMITING AND DIARRHEA
 
         if any(s in selected_symptoms for s in [
             "vomiting", "diarrhea"
@@ -331,13 +297,18 @@ if st.button(
 
             st.markdown("""
             <div class="reference-card">
-            <h4>Oral Rehydration Solution (ORS)</h4>
-            <p>General reference: ORS helps replace fluids and
-            electrolytes lost through diarrhea or vomiting.</p>
-            <p><b>Important:</b> Persistent vomiting, inability
-            to drink or signs of dehydration need medical assessment.</p>
+                <h4>Oral Rehydration Solution (ORS)</h4>
+                <p><b>General use:</b> Helps replace fluids
+                and electrolytes lost through diarrhea
+                or vomiting.</p>
+                <p><b>Precautions:</b> Follow the packet's
+                preparation instructions.</p>
+                <p><b>Advice:</b> Seek medical assessment
+                if vomiting persists or drinking is difficult.</p>
             </div>
             """, unsafe_allow_html=True)
+
+        # STOMACH SYMPTOMS
 
         if any(s in selected_symptoms for s in [
             "stomach pain", "nausea", "bloating"
@@ -345,25 +316,32 @@ if st.button(
 
             st.markdown("""
             <div class="reference-card">
-            <h4>Digestive health medicines</h4>
-            <p>Different causes of stomach symptoms require
-            different approaches.</p>
-            <p><b>Important:</b> Do not select a stomach medicine
-            based only on symptoms.</p>
+                <h4>Digestive Health Medicine Information</h4>
+                <p><b>General information:</b> Different
+                digestive symptoms can have different causes.</p>
+                <p><b>Precautions:</b> A medicine suitable
+                for one cause may not be suitable for another.</p>
+                <p><b>Advice:</b> Consult a healthcare
+                professional before selecting treatment.</p>
             </div>
             """, unsafe_allow_html=True)
 
+        # SKIN SYMPTOMS
+
         if any(s in selected_symptoms for s in [
-            "skin rash", "redness"
+            "skin rash", "redness", "itching"
         ]):
 
             st.markdown("""
             <div class="reference-card">
-            <h4>Skin treatment information</h4>
-            <p>Skin rashes can have different causes, including
-            allergies and infections.</p>
-            <p><b>Important:</b> A healthcare professional should
-            assess the cause before selecting a treatment.</p>
+                <h4>Skin Treatment Information</h4>
+                <p><b>General information:</b> Skin symptoms
+                can result from allergies, irritation
+                or infections.</p>
+                <p><b>Precautions:</b> Different causes
+                require different treatments.</p>
+                <p><b>Advice:</b> Ask a healthcare professional
+                to assess the cause.</p>
             </div>
             """, unsafe_allow_html=True)
 
@@ -382,7 +360,8 @@ if st.button(
 
         st.write(
             "Do not start, stop or combine medicines based "
-            "on this application's output."
+            "on this application's output. Seek urgent care "
+            "for severe or rapidly worsening symptoms."
         )
 
 # ==================================================
