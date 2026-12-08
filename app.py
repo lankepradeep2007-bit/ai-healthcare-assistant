@@ -4,9 +4,9 @@ import pandas as pd
 from sklearn.preprocessing import MultiLabelBinarizer
 from sklearn.tree import DecisionTreeClassifier
 
-# =====================================
+# ==================================================
 # PAGE CONFIGURATION
-# =====================================
+# ==================================================
 
 st.set_page_config(
     page_title="AI HEALTHCARE ASSISTANT",
@@ -14,33 +14,57 @@ st.set_page_config(
     layout="wide"
 )
 
-# =====================================
+# ==================================================
 # DESIGN
-# =====================================
+# ==================================================
 
 st.markdown("""
 <style>
 .stApp {
-    background-color: #0b1220;
-    color: white;
+    background: #0b1220;
+    color: #ffffff;
 }
+
 .main-title {
     text-align: center;
     color: #55d6be;
     font-size: 36px;
     font-weight: bold;
 }
+
 .subtitle {
     text-align: center;
-    color: #d0d9e5;
+    color: #c5d1e0;
     font-size: 17px;
+}
+
+div.stButton > button {
+    background: #087f8c;
+    color: white;
+    border-radius: 10px;
+    border: none;
+    padding: 12px;
+    font-weight: bold;
+}
+
+div.stButton > button:hover {
+    background: #10a5a5;
+    color: white;
+}
+
+.reference-card {
+    background: #17283d;
+    border: 1px solid #31516d;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
 }
 </style>
 """, unsafe_allow_html=True)
 
-# =====================================
+# ==================================================
 # HEADER
-# =====================================
+# ==================================================
 
 st.markdown(
     '<div class="main-title">🏥 AI HEALTHCARE ASSISTANT</div>',
@@ -53,41 +77,38 @@ st.markdown(
 )
 
 st.write("")
+
 st.warning(
-    "Educational demonstration only. This application "
-    "does not diagnose diseases or prescribe medicines. "
-    "Its sample training data is synthetic and not clinically validated."
+    "Educational healthcare reference only. "
+    "This application cannot diagnose diseases or prescribe medicines. "
+    "Its demonstration ML dataset is synthetic and not clinically validated."
 )
 
-# =====================================
-# SAMPLE ML DATA
-# =====================================
+# ==================================================
+# MACHINE LEARNING TRAINING DATA
+# ==================================================
 
 training_data = [
-    (["cough", "sore throat"], "respiratory-like pattern"),
-    (["cough", "sneezing"], "respiratory-like pattern"),
-    (["sore throat", "runny nose"], "respiratory-like pattern"),
-    (["cough", "runny nose"], "respiratory-like pattern"),
+    (["cough", "sore throat"], "Respiratory-like pattern"),
+    (["cough", "sneezing"], "Respiratory-like pattern"),
+    (["sore throat", "runny nose"], "Respiratory-like pattern"),
+    (["cough", "runny nose"], "Respiratory-like pattern"),
 
-    (["stomach pain", "nausea"], "digestive-like pattern"),
-    (["nausea", "vomiting"], "digestive-like pattern"),
-    (["stomach pain", "diarrhea"], "digestive-like pattern"),
-    (["bloating", "stomach pain"], "digestive-like pattern"),
+    (["stomach pain", "nausea"], "Digestive-like pattern"),
+    (["nausea", "vomiting"], "Digestive-like pattern"),
+    (["stomach pain", "diarrhea"], "Digestive-like pattern"),
+    (["bloating", "stomach pain"], "Digestive-like pattern"),
 
-    (["headache", "tiredness"], "general symptom pattern"),
-    (["fever", "tiredness"], "general symptom pattern"),
-    (["body pain", "headache"], "general symptom pattern"),
-    (["fever", "headache"], "general symptom pattern"),
+    (["headache", "tiredness"], "General symptom pattern"),
+    (["fever", "tiredness"], "General symptom pattern"),
+    (["body pain", "headache"], "General symptom pattern"),
+    (["fever", "headache"], "General symptom pattern"),
 
-    (["itching", "skin rash"], "skin-related pattern"),
-    (["skin rash", "redness"], "skin-related pattern"),
-    (["itching", "redness"], "skin-related pattern"),
-    (["skin rash", "itching"], "skin-related pattern")
+    (["itching", "skin rash"], "Skin-related pattern"),
+    (["skin rash", "redness"], "Skin-related pattern"),
+    (["itching", "redness"], "Skin-related pattern"),
+    (["skin rash", "itching"], "Skin-related pattern")
 ]
-
-# =====================================
-# TRAIN MACHINE LEARNING MODEL
-# =====================================
 
 X = [item[0] for item in training_data]
 y = [item[1] for item in training_data]
@@ -102,11 +123,9 @@ model = DecisionTreeClassifier(
 
 model.fit(X_encoded, y)
 
-# =====================================
-# SYMPTOM SELECTION
-# =====================================
-
-st.subheader("🩺 Symptom Checker")
+# ==================================================
+# SYMPTOM LIST
+# ==================================================
 
 symptoms = [
     "fever",
@@ -127,17 +146,41 @@ symptoms = [
     "redness"
 ]
 
-selected_symptoms = st.multiselect(
-    "Select your symptoms:",
-    symptoms,
-    placeholder="Choose symptoms"
+# ==================================================
+# SYMPTOM SELECTION
+# ==================================================
+
+st.divider()
+
+st.subheader("🩺 SYMPTOM CHECKER")
+
+st.write(
+    "Select one or more symptoms. "
+    "Your selections will remain visible when you close the list."
 )
 
-# =====================================
-# EMERGENCY WARNING SIGNS
-# =====================================
+selected_symptoms = st.multiselect(
+    "Choose your symptoms:",
+    options=symptoms,
+    key="selected_symptoms",
+    placeholder="Tap here to select multiple symptoms"
+)
 
-st.subheader("🚨 Emergency warning signs")
+# Show selected symptoms separately
+
+if selected_symptoms:
+    st.success("Your selected symptoms:")
+
+    for symptom in selected_symptoms:
+        st.write("✓ " + symptom.title())
+
+# ==================================================
+# EMERGENCY WARNING SIGNS
+# ==================================================
+
+st.divider()
+
+st.subheader("🚨 EMERGENCY WARNING SIGNS")
 
 warning_signs = [
     "Difficulty breathing",
@@ -150,26 +193,33 @@ warning_signs = [
 
 selected_warnings = st.multiselect(
     "Select any warning signs:",
-    warning_signs
+    options=warning_signs,
+    key="selected_warnings",
+    placeholder="Select warning signs if present"
 )
 
-# =====================================
-# ANALYSE
-# =====================================
+# ==================================================
+# ANALYSIS BUTTON
+# ==================================================
 
-if st.button("🔍 ANALYSE SYMPTOMS", use_container_width=True):
+st.divider()
+
+if st.button(
+    "🔍 ANALYSE SYMPTOMS",
+    use_container_width=True
+):
 
     if selected_warnings:
 
         st.error(
-            "Seek emergency medical care now. "
-            "Contact local emergency services. "
+            "URGENT MEDICAL ATTENTION MAY BE NEEDED. "
+            "Contact emergency services or seek emergency care now. "
             "Do not wait for an ML result."
         )
 
     elif not selected_symptoms:
 
-        st.warning("Please select your symptoms.")
+        st.warning("Please select at least one symptom.")
 
     else:
 
@@ -179,54 +229,173 @@ if st.button("🔍 ANALYSE SYMPTOMS", use_container_width=True):
 
         prediction = model.predict(input_data)[0]
 
-        st.success("Analysis completed.")
+        st.success("Demonstration analysis completed.")
 
-        st.subheader("🧠 ML Demonstration Result")
+        st.subheader("🧠 MACHINE LEARNING RESULT")
 
         st.info(
-            "Demonstration category: " + prediction.title()
+            "Demonstration category: " + prediction
         )
 
-        st.write("Selected symptoms:")
+        st.warning(
+            "This is a classification demonstration using invented data. "
+            "It does not identify a disease or establish a diagnosis."
+        )
+
+        # ==========================================
+        # SELECTED SYMPTOMS
+        # ==========================================
+
+        st.subheader("📋 YOUR SYMPTOMS")
 
         for symptom in selected_symptoms:
             st.write("• " + symptom.title())
 
-        st.warning(
-            "This category comes from invented sample data. "
-            "It is not a disease diagnosis or a clinically "
-            "validated prediction."
-        )
+        # ==========================================
+        # MEDICINE REFERENCE
+        # ==========================================
 
-        st.subheader("💊 Medicine Information")
+        st.divider()
+
+        st.subheader("💊 MEDICINE REFERENCE")
 
         st.write(
-            "No personal medicine or tablet recommendation "
-            "is generated. Ask a qualified doctor or pharmacist "
-            "about appropriate treatment."
+            "The following is general educational information "
+            "about medicine categories. It is not a recommendation "
+            "to take any particular medicine."
         )
 
-        st.subheader("👨‍⚕️ Medical Guidance")
+        if any(s in selected_symptoms for s in [
+            "fever", "headache", "body pain"
+        ]):
+
+            st.markdown("""
+            <div class="reference-card">
+            <h4>Paracetamol (Acetaminophen)</h4>
+            <p>General reference: commonly used in healthcare
+            for fever and pain.</p>
+            <p><b>Important precautions:</b> Taking too much can
+            cause serious liver damage. Some combination medicines
+            also contain paracetamol.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+            st.info(
+                "A doctor or pharmacist should check whether "
+                "this medicine is appropriate, particularly for "
+                "children and teenagers."
+            )
+
+        if any(s in selected_symptoms for s in [
+            "sneezing", "itching", "runny nose"
+        ]):
+
+            st.markdown("""
+            <div class="reference-card">
+            <h4>Antihistamine medicines</h4>
+            <p>General reference: some antihistamines are used
+            for allergy-related symptoms.</p>
+            <p><b>Important precautions:</b> Some can cause
+            drowsiness or interact with other medicines.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+            st.info(
+                "Ask a doctor or pharmacist about the appropriate "
+                "option and age-related precautions."
+            )
+
+        if any(s in selected_symptoms for s in [
+            "cough", "sore throat"
+        ]):
+
+            st.markdown("""
+            <div class="reference-card">
+            <h4>Cough and cold medicine categories</h4>
+            <p>Different products are intended for different
+            symptoms. There is no single suitable medicine for
+            every type of cough.</p>
+            <p><b>Important precautions:</b> Ingredients and
+            age restrictions vary between products.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+            st.info(
+                "Check with a pharmacist or doctor before choosing "
+                "a cough or cold product."
+            )
+
+        if any(s in selected_symptoms for s in [
+            "vomiting", "diarrhea"
+        ]):
+
+            st.markdown("""
+            <div class="reference-card">
+            <h4>Oral Rehydration Solution (ORS)</h4>
+            <p>General reference: ORS helps replace fluids and
+            electrolytes lost through diarrhea or vomiting.</p>
+            <p><b>Important:</b> Persistent vomiting, inability
+            to drink or signs of dehydration need medical assessment.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        if any(s in selected_symptoms for s in [
+            "stomach pain", "nausea", "bloating"
+        ]):
+
+            st.markdown("""
+            <div class="reference-card">
+            <h4>Digestive health medicines</h4>
+            <p>Different causes of stomach symptoms require
+            different approaches.</p>
+            <p><b>Important:</b> Do not select a stomach medicine
+            based only on symptoms.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        if any(s in selected_symptoms for s in [
+            "skin rash", "redness"
+        ]):
+
+            st.markdown("""
+            <div class="reference-card">
+            <h4>Skin treatment information</h4>
+            <p>Skin rashes can have different causes, including
+            allergies and infections.</p>
+            <p><b>Important:</b> A healthcare professional should
+            assess the cause before selecting a treatment.</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+        # ==========================================
+        # MEDICAL GUIDANCE
+        # ==========================================
+
+        st.divider()
+
+        st.subheader("👨‍⚕️ MEDICAL GUIDANCE")
 
         st.write(
             "Consult a qualified healthcare professional "
-            "if your symptoms persist, worsen or concern you."
+            "if symptoms persist, worsen or concern you."
         )
 
-# =====================================
+        st.write(
+            "Do not start, stop or combine medicines based "
+            "on this application's output."
+        )
+
+# ==================================================
 # FOOTER
-# =====================================
+# ==================================================
 
 st.divider()
 
 st.markdown("""
 <center>
-AI HEALTHCARE ASSISTANT
-
-Created by LANKE PRADEEP
-
-AI & Machine Learning Project
-
-Educational use only
+<h4>🏥 AI HEALTHCARE ASSISTANT</h4>
+<p>Created by LANKE PRADEEP</p>
+<p>AI & Machine Learning Project</p>
+<p>Educational use only | Not a substitute for medical care</p>
 </center>
 """, unsafe_allow_html=True)
